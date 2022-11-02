@@ -82,5 +82,15 @@ Service meta::validation::test::DemoService
         mapping: meta::validation::test::PersonMapping;
         runtime: meta::validation::test::TestRuntime;
     }
+    postValidations:
+    [
+        {
+            description: 'A good description of the validation';
+            params: [];
+            assertions: [
+                testAssert: tds: TabularDataSet[1]|meta::validation::test::Person.all()->project([col(p|$p.firstName, 'firstName'), col(p|$p.lastName, 'lastName'), col(p|$p.age, 'age')]);
+            ];
+        }
+    ]
 }
 ```
