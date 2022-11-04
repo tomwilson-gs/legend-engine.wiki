@@ -88,7 +88,33 @@ Service meta::validation::test::DemoService
             description: 'A good description of the validation';
             params: [];
             assertions: [
-                testAssert: tds: TabularDataSet[1]|meta::validation::test::Person.all()->project([col(p|$p.firstName, 'firstName'), col(p|$p.lastName, 'lastName'), col(p|$p.age, 'age')]);
+                testAssert: tds: TabularDataSet[1]|$tds->filter(row|$row.getString('firstName')->startsWith('T'))->meta::legend::service::validation::assertTabularDataSetEmpty('Expected no first names to begin with the letter T'),
+                testAssert2: tds: TabularDataSet[1]|$tds->groupBy([], agg('count', r:TDSRow[1]|$r, y|$y->count()))->filter(row|$row.getInteger('count') <= 10)->meta::legend::service::validation::assertTabularDataSetEmpty('Expected row count to be greater than 10');
+            ];
+        }
+    ]
+}
+
+Service meta::validation::test::DemoServiceWithParams
+{
+    pattern: '/validation/demoServiceWithParams/{minAge}';
+    owners: ['xyz', 'abc'];
+    documentation: 'Some helpful docs';
+    autoActivateUpdates: true;
+    execution: Single
+    {
+        query: minAge: Integer[1]|meta::validation::test::Person.all()->project([col(p|$p.firstName, 'firstName'), col(p|$p.lastName, 'lastName'), col(p|$p.age, 'age')])->filter(row|$row.getInteger('age') >= $minAge);
+        mapping: meta::validation::test::PersonMapping;
+        runtime: meta::validation::test::TestRuntime;
+    }
+    postValidations:
+    [
+        {
+            description: 'A good description of the validation';
+            params: [18];
+            assertions: [
+                testAssert: tds: TabularDataSet[1]|$tds->filter(row|$row.getString('firstName')->startsWith('T'))->meta::legend::service::validation::assertTabularDataSetEmpty('Expected no first names to begin with the letter T'),
+                testAssert2: tds: TabularDataSet[1]|$tds->groupBy([], agg('count', r:TDSRow[1]|$r, y|$y->count()))->filter(row|$row.getInteger('count') <= 10)->meta::legend::service::validation::assertTabularDataSetEmpty('Expected row count to be greater than 10');
             ];
         }
     ]
